@@ -11,6 +11,7 @@ One release per pack, tagged `<vendor>-<pack version>`:
 | Release | Contents |
 |---|---|
 | `intel-2` | The Intel NPU pack: 3 models, 16 files, 668,881,672 bytes (about 669 MB) |
+| `qualcomm-1` | The Qualcomm (Snapdragon X) NPU pack: 3 models, 9 files, 751,567,033 bytes (about 752 MB) |
 
 Every release has a `manifest.json` asset plus one asset per file listed in it. The manifest lists each file's path, size and SHA-256. GitHub release files can't sit in folders, so an asset's name is the manifest path with each `/` replaced by `__`:
 
@@ -20,10 +21,11 @@ asset name:     intel__classify__resnet50-int8__1__resnet50.xml
 download URL:   https://github.com/dakotlyar/syntheon-packs/releases/download/intel-2/intel__classify__resnet50-int8__1__resnet50.xml
 ```
 
-The app has the manifest's SHA-256 built in and checks every file against it as it downloads, so a file that doesn't match is thrown away. For `intel-2` the manifest's SHA-256 is:
+The app has the manifest's SHA-256 built in and checks every file against it as it downloads, so a file that doesn't match is thrown away. The manifests' SHA-256 values are:
 
 ```
-49c667e586648da8e80f161e9173c4494f27452eb607221834a951a50e8bf6dd
+intel-2      49c667e586648da8e80f161e9173c4494f27452eb607221834a951a50e8bf6dd
+qualcomm-1   13971567515454612eee678ae1444ffad8313382f6682037fb720efd2023e721
 ```
 
 ## Checking a download by hand
@@ -60,6 +62,20 @@ Each model keeps its own license. This repo has no license of its own beyond tho
 **ResNet-50.** The code is torchvision's, which is BSD-3-Clause (text included). The weights were trained on ImageNet, and torchvision doesn't attach a separate license to them; ImageNet's own terms are for non-commercial research. Check them if you plan to use the ResNet-50 files for anything beyond running Syntheon's benchmark.
 
 The tools used to convert the models (OpenVINO, NNCF, optimum-intel) aren't part of the files here, and their licenses don't apply to the converted output beyond what's above.
+
+## Models in `qualcomm-1`
+
+Built with the tooling in [`tools/npu-pack/qualcomm`](https://github.com/dakotlyar/Syntheon/tree/main/tools/npu-pack/qualcomm) in the Syntheon repo, whose README has the exact recipe. Every input is pinned by SHA-256 there.
+
+| Model | Used for | Where it came from | What was done to it | License |
+|---|---|---|---|---|
+| ResNet-50 (`resnet50-w8a8`) | Image classification | Qualcomm AI Hub's ONNX export of torchvision ResNet-50 (`qai-hub-models` v0.69.0, `resnet50-onnx-w8a8.zip`) | Used as published (8-bit weights and activations) | BSD-3-Clause (same weights note as for `intel-2` above) |
+| YOLOv8n (`yolov8n-q1`) | Object detection | [Ultralytics](https://github.com/ultralytics/ultralytics) YOLOv8n `yolov8n.pt` (v8.3.0 assets) | Exported to ONNX, then quantized with ONNX Runtime 1.30's QNN quantizer: 8-bit weights, 16-bit activations, the detection head left in float, calibrated on 500 COCO val2017 images | **AGPL-3.0** |
+| TinyLlama 1.1B Chat (`tinyllama-1.1b-q4-0`) | Text generation | [TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF](https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF), `tinyllama-1.1b-chat-v1.0.Q4_0.gguf` | Used as published | Apache-2.0 |
+
+The same license texts in [`LICENSES/`](LICENSES/) apply, and the YOLOv8n AGPL-3.0 note above applies to `yolov8n-q1` too.
+
+Each model also has small known-answer files that Syntheon uses to check the NPU gives the right answer: `check.json`, and for the two image models `check-input.bin`, a preprocessed input tensor. The two tensors were made from CC0 photographs on Wikimedia Commons (`File:Golden Retriever adult.jpg` and `File:GO Transit Bus July 2019 Toronto 02.jpg`). The photographs themselves aren't included, and no COCO or ImageNet image is.
 
 ## Mirrors
 

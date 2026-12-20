@@ -12,6 +12,7 @@ One release per pack, tagged `<vendor>-<pack version>`:
 |---|---|
 | `intel-2` | The Intel NPU pack: 3 models, 16 files, 668,881,672 bytes (about 669 MB) |
 | `qualcomm-1` | The Qualcomm (Snapdragon X) NPU pack: 3 models, 9 files, 751,567,033 bytes (about 752 MB) |
+| `amd-1` | The AMD (Ryzen AI, XDNA 2) NPU pack: 2 models, 38 files, about 2 GB |
 
 Every release has a `manifest.json` asset plus one asset per file listed in it. The manifest lists each file's path, size and SHA-256. GitHub release files can't sit in folders, so an asset's name is the manifest path with each `/` replaced by `__`:
 
@@ -26,6 +27,7 @@ The app has the manifest's SHA-256 built in and checks every file against it as 
 ```
 intel-2      49c667e586648da8e80f161e9173c4494f27452eb607221834a951a50e8bf6dd
 qualcomm-1   13971567515454612eee678ae1444ffad8313382f6682037fb720efd2023e721
+amd-1        ec9f55453a9e25ebb334c46231108b00085291db63dad513135aceebb231054a
 ```
 
 ## Checking a download by hand
@@ -76,6 +78,21 @@ Built with the tooling in [`tools/npu-pack/qualcomm`](https://github.com/dakotly
 The same license texts in [`LICENSES/`](LICENSES/) apply, and the YOLOv8n AGPL-3.0 note above applies to `yolov8n-q1` too.
 
 Each model also has small known-answer files that Syntheon uses to check the NPU gives the right answer: `check.json`, and for the two image models `check-input.bin`, a preprocessed input tensor. The two tensors were made from CC0 photographs on Wikimedia Commons (`File:Golden Retriever adult.jpg` and `File:GO Transit Bus July 2019 Toronto 02.jpg`). The photographs themselves aren't included, and no COCO or ImageNet image is.
+
+## Models in `amd-1`
+
+Built with Llama.
+
+Built with the tooling in [`tools/npu-pack/amd`](https://github.com/dakotlyar/Syntheon/tree/main/tools/npu-pack/amd) in the Syntheon repo. Both models are AMD's own builds, used exactly as published.
+
+| Model | Used for | Where it came from | License |
+|---|---|---|---|
+| ResNet-50 v1.5 INT8 (`resnet50-int8`) | Image classification | AMD's [`amd/resnet50`](https://huggingface.co/amd/resnet50) on Hugging Face, revision `9571294ec443` | Apache-2.0 |
+| Llama 3.2 1B Instruct, AMD NPU build (`llama-3.2-1b-npu`) | Text generation | AMD's [`amd/Llama-3.2-1B-Instruct_rai_1.9.0_npu`](https://huggingface.co/amd/Llama-3.2-1B-Instruct_rai_1.9.0_npu), revision `1f72cf75bdd3` | Llama 3.2 Community License; AMD's changes MIT |
+
+Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright (c) Meta Platforms, Inc. All Rights Reserved. Its `LICENSE.txt` and `USE_POLICY.md` are part of the release.
+
+There's no object-detection model for AMD yet. A few files that are empty in AMD's repository can't be release assets; the manifest lists them and Syntheon creates them empty when it sets up the model. The classifier's `check-input.bin` is a tensor made from a CC0 photograph, which isn't included.
 
 ## Mirrors
 
